@@ -1,0 +1,20 @@
+CREATE DATABASE IF NOT EXISTS cron_demo;
+USE cron_demo;
+CREATE TABLE IF NOT EXISTS src_delta (
+    name STRING,
+    age INT,
+    ts TIMESTAMP)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ',';
+CREATE TABLE IF NOT EXISTS tgt_delta (
+    name STRING,
+    age INT,
+    ts TIMESTAMP)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ',';
+INSERT INTO TABLE tgt_delta
+SELECT s.name, s.age, s.ts
+FROM src_delta s
+WHERE s.age > 18          
+ AND s.ts > COALESCE((SELECT MAX(ts) FROM tgt_delta), TIMESTAMP('1970-01-01 00:00:00'));
+
